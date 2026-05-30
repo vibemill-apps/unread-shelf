@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PretendReads – for books you're pretending to read</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><span>Pretend</span>Reads</h1>
+      <nav>
+        {% if username %}
+          <a href="{{ url_for('profile', username=username) }}">{{ username }}</a>
+          <a href="{{ url_for('index') }}">Feed</a>
+        {% else %}
+          <a href="{{ url_for('index') }}">Home</a>
+        {% endif %}
+      </nav>
+    </header>
+
+    {% if not username %}
+      <div class="user-setup">
+        <h2>Welcome to PretendReads</h2>
+        <p>Log the books you've assigned yourself but never opened. Pretend with friends.</p>
+        <form action="{{ url_for('set_username') }}" method="POST">
+          <input type="text" name="username" placeholder="Choose a username" required>
+          <button type="submit">Enter the farce</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="new-post-form">
+        <h2>Log a book you're pretending to read</h2>
+        <form action="{{ url_for('create_post') }}" method="POST">
+          <label>Title</label>
+          <input type="text" name="title" placeholder="e.g. Infinite Jest" required>
+          <label>Author</label>
+          <input type="text" name="author" placeholder="e.g. David Foster Wallace" required>
+          <label>Progress (%)</label>
+          <input type="number" name="progress" min="0" max="100" value="0">
+          <label>Rating (1-5)</label>
+          <select name="rating">
+            <option value="1">1 star – SparkNotes was enough</option>
+            <option value="2">2 stars – Read the back cover</option>
+            <option value="3">3 stars – Skimmed the first chapter</option>
+            <option value="4">4 stars – Read a good review of it</option>
+            <option value="5" selected>5 stars – I own it, that counts</option>
+          </select>
+          <label>Review (optional – based on back cover, SparkNotes, or pure imagination)</label>
+          <textarea name="review" rows="3" placeholder="A thrilling tale of..."></textarea>
+          <label>Motivational lie</label>
+          <input type="text" name="motivational_lie" placeholder="You're almost there! Only 500 pages to go!" value="You're doing great! (Probably.)">
+          <button type="submit">Post to feed</button>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if posts %}
+      {% for post in posts %}
+        <div class="card">
+          <div class="meta">
+            <span class="user"><a href="{{ url_for('profile', username=post.user) }}">{{ post.user }}</a></span>
+            <span class="stars">
+              {% for i in range(post.rating) %}★{% endfor %}{% for i in range(5 - post.rating) %}☆{% endfor %}
+            </span>
+          </div>
+          <h3>{{ post.title }}</h3>
+          <p><em>{{ post.author }}</em></p>
+          <div class="progress-bar">
+            <div class="fill" style="width: {{ post.progress }}%;"></div>
+          </div>
+          <span class="progress-text">{{ post.progress }}% read</span>
+          <p class="motivational-lie">💬 {{ post.motivational_lie }}</p>
+          {% if post.review %}
+            <div class="review">{{ post.review }}</div>
+          {% endif %}
+          <div class="like-section">
+            <form action="{{ url_for('like_post', post_id=post.id) }}" method="POST" style="display:inline;">
+              <button type="submit" class="like-button {% if username and username in post.likes %}liked{% endif %}">
+                {% if username and username in post.likes %}❤️{% else %}🤍{% endif %} {{ post.likes|length }}
+              </button>
+            </form>
+            <span>💬 {{ post.comments|length }}</span>
+          </div>
+          <div class="comments">
+            {% for comment in post.comments %}
+              <div class="comment">
+                <span class="comment-user">{{ comment.user }}</span>: {{ comment.text }}
+              </div>
+            {% endfor %}
+            {% if username %}
+              <form class="comment-form" action="{{ url_for('add_comment', post_id=post.id) }}" method="POST">
+                <input type="text" name="text" placeholder="Add a comment..." required>
+                <button type="submit">Send</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <h2>No books logged yet.</h2>
+        <p>Be the first to pretend! Set a username and log a book you swear you'll read someday.</p>
+      </div>
+    {% endif %}
+
+    {% if username %}
+      <div class="circles-section">
+        <h2>Reading Circles (that never meet)</h2>
+        {% for circle in circles %}
+          <div class="circle-item">
+            <div>
+              <h4>{{ circle.name }}</h4>
+              <p>{{ circle.description }} – {{ circle.members|length }} member(s)</p>
+            </div>
+            <form action="{{ url_for('join_circle', circle_name=circle.name) }}" method="POST">
+              <button type="submit">
+                {% if username in circle.members %}
+                  Joined ✅
+                {% else %}
+                  Join (and never attend)
+                {% endif %}
+              </button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <footer>
+      <p>PretendReads – a parody. No books were actually read in the making of this app.</p>
+    </footer>
+  </div>
+</body>
+</html>
+<!-- works -->
