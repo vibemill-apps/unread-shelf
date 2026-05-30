@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ user.username }} – PretendReads</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><span>Pretend</span>Reads</h1>
+      <nav>
+        {% if session.username %}
+          <a href="{{ url_for('profile', username=session.username) }}">{{ session.username }}</a>
+        {% endif %}
+        <a href="{{ url_for('index') }}">Feed</a>
+      </nav>
+    </header>
+
+    <div class="profile-header">
+      <div class="avatar">{{ user.username[:1]|upper }}</div>
+      <div class="info">
+        <h2>{{ user.username }}</h2>
+        <p>{{ user.bio }} · Joined {{ user.joined.strftime('%b %Y') }}</p>
+      </div>
+    </div>
+
+    <h2 style="color: var(--heading); margin-bottom: 1rem;">Books pretended to read</h2>
+    {% if posts %}
+      {% for post in posts %}
+        <div class="card">
+          <div class="meta">
+            <span class="stars">
+              {% for i in range(post.rating) %}★{% endfor %}{% for i in range(5 - post.rating) %}☆{% endfor %}
+            </span>
+          </div>
+          <h3>{{ post.title }}</h3>
+          <p><em>{{ post.author }}</em></p>
+          <div class="progress-bar">
+            <div class="fill" style="width: {{ post.progress }}%;"></div>
+          </div>
+          <span class="progress-text">{{ post.progress }}% read</span>
+          <p class="motivational-lie">💬 {{ post.motivational_lie }}</p>
+          {% if post.review %}
+            <div class="review">{{ post.review }}</div>
+          {% endif %}
+          <div class="like-section">
+            <span>❤️ {{ post.likes|length }} likes</span>
+            <span>💬 {{ post.comments|length }} comments</span>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <h2>No books logged yet.</h2>
+        <p>{{ user.username }} hasn't pretended to read anything yet. Maybe they're actually reading? Unlikely.</p>
+      </div>
+    {% endif %}
+
+    <div class="circles-section">
+      <h2>Reading Circles (joined)</h2>
+      {% if circles %}
+        {% for circle in circles %}
+          <div class="circle-item">
+            <div>
+              <h4>{{ circle.name }}</h4>
+              <p>{{ circle.description }} – {{ circle.members|length }} member(s)</p>
+            </div>
+            <span style="color: var(--accent);">Member</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p>Not a member of any circles yet. <a href="{{ url_for('index') }}">Join one</a> to never attend meetings.</p>
+      {% endif %}
+    </div>
+
+    <footer>
+      <p>PretendReads – a parody. No books were actually read in the making of this app.</p>
+    </footer>
+  </div>
+</body>
+</html>
